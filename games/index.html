@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#27283e">
+  <meta name="description" content="Rick 的家庭遊戲館，打開就能玩木質數獨、19 路圍棋與方塊英雄。">
+  <title>家庭遊戲館 · Rick’s Arcade</title>
+  <style>
+    :root { color-scheme: light; --ink: #26283c; --muted: #51556a; --paper: #f9f6ed; --frame: #34354a; --gold: #ffce73; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: "DM Sans", system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif; line-height: 1.55; }
+    a, button { -webkit-tap-highlight-color: transparent; }
+    button, input { font: inherit; }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid #215b9a; outline-offset: 4px; }
+    .shell { max-width: 1136px; margin-inline: auto; padding-inline: clamp(18px, 4vw, 52px); }
+    header.bar { border-bottom: 1px solid #dcd9cf; background: #fffcf5; }
+    .bar-inner { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 850; letter-spacing: -.055em; text-decoration: none; }
+    .brand svg { width: 28px; height: 28px; }
+    .share, .back, .solo, dialog button { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; color: inherit; cursor: pointer; text-decoration: none; font-weight: 650; padding: 6px 4px; }
+    .share svg { width: 17px; height: 17px; }
+    .hero { isolation: isolate; overflow: hidden; position: relative; min-height: 228px; margin: clamp(18px, 3vw, 32px) 0 32px; padding: clamp(23px, 4vw, 46px); display: grid; grid-template-columns: 1.14fr .86fr; align-items: center; background: #2e304b; border: 2px solid #28293c; border-radius: 18px; color: #fff8df; }
+    .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: radial-gradient(#5a5879 1px, transparent 1px); background-size: 10px 10px; opacity: .42; }
+    .hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: -1; background: linear-gradient(90deg,#303149 0%,#303149e8 30%,transparent 71%); }
+    .hero h1 { margin: 0 0 10px; font-size: clamp(40px, 5.2vw, 70px); line-height: 1.12; font-weight: 900; letter-spacing: .02em; text-shadow: 2px 3px #1f2035; }
+    .hero p { margin: 0; color: #eee9dd; font-size: clamp(14px, 1.55vw, 17px); }
+    .hero img { display: block; width: 100%; max-width: 390px; justify-self: center; image-rendering: pixelated; }
+    .collection { padding-bottom: 48px; }
+    .collection h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; font-size: 22px; font-weight: 850; letter-spacing: .03em; }
+    .collection h2::before { content: ""; width: 12px; height: 12px; background: #eaa04d; box-shadow: inset -3px -3px #bb7039; }
+    .collection h2::after { content: ""; flex: 1; border-top: 1px solid #d2cfc3; margin-left: 6px; }
+    .grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(14px, 2vw, 24px); }
+    .card { color: inherit; text-decoration: none; display: flex; flex-direction: column; background: #fffdf7; overflow: hidden; border: 2px solid var(--frame); border-radius: 12px; box-shadow: 0 4px 0 var(--frame); transition: transform .16s, box-shadow .16s; }
+    @media (hover:hover) { .card:hover { transform: translateY(-3px); box-shadow: 0 7px 0 var(--frame); } .share:hover, .solo:hover, .back:hover { text-decoration: underline; } }
+    .cover { width: 100%; aspect-ratio: 240/104; object-fit: cover; display: block; image-rendering: pixelated; border-bottom: 2px solid var(--frame); }
+    .info { padding: 17px 18px 15px; flex: 1; display: flex; flex-direction: column; }
+    .info h3 { margin: 0; font-size: clamp(20px, 2.1vw, 26px); font-weight: 850; letter-spacing: .025em; line-height: 1.4; }
+    .info p { margin: 6px 0 18px; font-size: 14px; color: var(--muted); }
+    .card-foot { border-top: 1px solid #dedbce; margin-top: auto; padding-top: 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .players { color: var(--muted); font-size: 13px; }
+    .play { font-size: 14px; font-weight: 800; }
+    .play b { display: inline-block; margin-left: 4px; }
+    #player { position: fixed; inset: 0; height: 100%; height: 100dvh; background: var(--ink); color: #fff; display: grid; grid-template-rows: auto minmax(0,1fr); }
+    .playing { overflow: hidden; }
+    .game-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: env(safe-area-inset-top,0px) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left)); }
+    .game-toolbar strong { font-size: .9rem; color: #ffe2a4; }
+    .game-toolbar a { font-size: .86rem; }
+    .game-toolbar :focus-visible { outline-color: #ffe2a4; outline-offset: 0; }
+    #game-frame { width: 100%; height: 100%; display: block; border: 0; background: #faf8ed; }
+    dialog { max-width: min(380px,92vw); border: 2px solid var(--frame); border-radius: 12px; background: var(--paper); color: var(--ink); padding: 22px; }
+    dialog::backdrop { background: #24263c88; }
+    dialog label { display: block; font-weight: 750; }
+    dialog input { width: 100%; margin: 12px 0 6px; padding: 8px; }
+    #feedback { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); border-radius: 8px; background: var(--ink); color: white; padding: 8px 16px; }
+    #feedback:empty { display: none; }
+    @media (max-width: 700px) {
+      .hero { min-height: 165px; padding: 22px; margin-bottom: 24px; grid-template-columns: 1.35fr .65fr; }
+      .hero img { width: 150%; max-width: 220px; }
+      .hero h1 { font-size: clamp(28px,6.6vw,42px); }
+      .hero p { max-width: 15em; font-size: 14px; }
+      .grid { grid-template-columns: 1fr; }
+      .card { display: grid; grid-template-columns: 34% minmax(0,1fr); }
+      .cover { border-bottom: 0; border-right: 2px solid var(--frame); height: 100%; aspect-ratio: auto; }
+      .info { padding: 12px 14px; }
+      .info p { margin: 4px 0 9px; }
+      .card-foot { padding-top: 7px; }
+    }
+    @media (max-width: 380px) {
+      .shell { padding-inline: 12px; }
+      .hero { padding: 18px 14px; }
+      .card { grid-template-columns: 30% minmax(0,1fr); }
+      .game-toolbar { gap: 4px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+  </style>
+</head>
+<body>
+  <div id="lobby">
+    <header class="bar">
+      <div class="bar-inner shell">
+        <a class="brand" href="./" aria-label="Rick’s Arcade 家庭遊戲館首頁">
+          <svg viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges"><path fill="#292a40" d="M3 2h18v8h-2v4l3 3v5H2v-6l3-3v-3H3z"/><path fill="#ffce73" d="M5 4h14v4H5z"/><path fill="#92d3c1" d="M8 10h9v4H8z"/><path fill="#f08874" d="M5 17h14v2H5z"/></svg>
+          Rick’s Arcade
+        </a>
+        <button class="share" type="button" hidden><svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M6 11H4v10h16V11h-2"/></svg>分享遊戲館</button>
+      </div>
+    </header>
+    <main class="shell">
+      <section class="hero" aria-labelledby="page-title">
+        <div><h1 id="page-title">家庭遊戲館</h1><p>一個人解題，也能找家人來場雙人對戰。</p></div>
+        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOQAAAB0CAYAAACVMZ7OAAAIKklEQVR42u2dS2xUVRiA/4s0NC1kRNAKPkBlw3sBNRBZ1XaDASV1IRFRSFwUg0CIi6bEhaF2RRANVMX4oDW6gIA04qKliQYDCbAAISQGFSKKhfqoCsE0Oi7IbW6n87iPc889597vS0ymM5125tqP/3XOGREAAACATNC6tT/PVbCTcVyCdMqIlABESAAAAAAASDcOl0A/U+tmp67GGxy4wN8SQiIjYiIkKJDx/KYZqXlfc3ddRkyEREYTOHx6mqxcdBUxERIZkyZXXyVdb08d+RoxEdK6mlGHkLn6Km3vzyukl5WLriImQpot45XuWVa/n+XbJsiR7f/4EtKl9dgJofnjn/FcAj3oTFWXb5tgzPvuWLakqJjuP1aIiZDGRJtiHO17UkREHm/8zOjHEBMhM0M5AUx6LIqYhXIiprD9yjTciGT6Y37rRz9yegUFhCQ6aoyOSXOrd0UeISGV0TEKix5xEpPRdCkppEXvgoBcfZVRXdCgeMceQVNWr4inv8sXrSXjrCFv9a7IVzf1ODR1wFipdFAYEb0y6sR0GRESoRJPS0stHBDGHqAztbFBKlvqQ4QE62UcOjksUXZ4AEJKGvYMqlrPGkWoKDR0DcvmOeGfn1T9iJCWz6riTFvvX3NRRJLbitXQNcz/aIS0b2DsvT+MnG4L3zv+cGX0Rs2wYqZNLNazModULqEEPE+n7q7pxl6L+e0b5Zu2t0bdt3nOgxKlqZPE/JEIaTHVTT1OXOnq4MAFJ8lDrua3byQqIiRUSmNNE+zcvgMyb22z8p9b2NBBRoQ0isJ0Nc4Idm7fgcDPKUxXhRkkQrLESp1gUel/rkoOn1bzs1488AH2IqQYfVhyEpIVo1S6yoIAYftVVjCx4RJn/QgIaXT9aBpB60dAyFRhSrqqA+pHakjrOXiwvej9q1a1aakfKy0IACKkpKWhk/b6EYiQqakfN3+0xfr6kYYOQlI/FuHrljtHff1Y5x/UjwgJusXzK2Acy+UAIa2rH/1EyC//HBz19RvP7ywpoerIR0MHIakfA6JKQuaPCEn9WIS2Hetv3xgcEhGRG1NzYvsKnbhOmDu0P59/6mnHQUjQRmGKKprWrwp7HxFSMrR+tVSEbN/6vhGv0e8Oj6S2Xh3an8+nKUoipOhr6Ni4ftXUHR6uiMXus1lMhEzx/DHpMUac9aMrnVdMIiQo45fjp0Z9fe/SxcwJfYpJUweUzR/nrW2WvpZWuf7V6yOP/fdpv9Tt6ZPGzg5GGMIxkBCDjKXOz+lraZWBDY0y7pmGUUKKyBgpdQt2u6EzTdknXLFsjggptjRRXAlNinJhGjrlFpLvbV6XR0ph+5VpZ+ekNZ30s6tjb/M6tn4QIc2SsZC6PX0ysKFxzH2q0s4w1D46XT7pzLPFihoyfTJWmj8O/PZz2XWvYaVyxYpCECmFbVgIabqM5zfNkIau4YpSuR+8432eKqmigpQImRoZg0Srmc8eFxGRSx8vNfL9xSEmUiKkFiFNlPHz77eN3H7i4e1IiZDZjI5+Us64hXR/vpewvwsphbFHEF4905u3ScYo1H4xfuS/chTKF0X81S3q3WEcIow9bJdxTNTrHi3azvteGLm95acPlUbf1S1ObM0eUtYUR8bXFjY5uuvGMCKGTVm9UnqfqzJF1ZnCth47kemNzE5aU9a4RSwlZNIjCj+yIiVCplJIk2UUy8ciWZUylTWkrugoClfEICLQ1FEpZH2DXNvdnSlZEREhjcRt5tzz0hpf3+8V10ZZEREhxfRxx7Xd3b6F9Pt9N072IyJCQlDm7ro8ZqmcqjTYBGkRUeiy2rjf8fq3bca+3jDiJimie0pd1jqtREgJfwp3sbRVVbqaRLR1xSUiEiFTu+UqLEmJ+976o0Zc16xGSIQ0WErd0l7b3a3tpPJJtZPlrxu/IyQpq570Nbe4RoZO3Yz19/pJkYOIG6eMk2on84eCkMmSW1zj6/tMEFdltI0qX1wfW4eQoFTcOOWNUjuGEbBcuprlj69DSKIuqSdCgklRt+udHAIKR3hkgn8fmM1FYNxBhBQDOq1hpbzjxwtcUFJWsDmqhpX4dq2Z05qu+mnoICSMTZ+29uc7djQ4aZTYFTiO2eOZgesjtxfW3c24AyFBJ14Bg0rIuAMhfUXGwttBI+XQqZuBOp3FaHn5YsXv6XxzVuISRhUQELIsrnxhUtbCdaxBazsdXVk/r6lS/VhOwnKy+qkfb/WuyFc39dBlheQZLUtVrL+rXENHd8rq1o9XumdlWkqE9BEpk+bI2bNj7lu+YEHkCByloRNXylrd1OMQIcFoXPl0pat+CJuy+pWSGhIg5Pwxasqa9dU5CAmR68cwUZAFAQgJMcGoQ1hcLhasZ7Xlteo6qgOIkKnh3VeGja8fhd0dREgAIiRIuMaJhN44bPqCAGGHh3AMpKTrSMgkBE3ihIBiQpKuEiElic/9KCeoSVGU4zoQMtOCloqehZKakOaSniKkEcx8aFnoD7r4++avkaKn6bWoCgEn1kyRiQXX+NIPxxxqSASLnUqCSoWtXKqOhyw1g/STsqqKfm79OLFmSuSflSaBHaSzQ84wnxlSTNJSDZ1SMsaVfqoUMk2yOsiXLUHLCRmHfJXOyYlbSNskdRAxW3LGuWQu6CFVSchoupgOImZLUBVCqjodLmkhTRSTLqsFeP9w/cpZrIMbVEYV4pkiHTUkkdK46NmxbEks8tkqnYkpq7UR0r2YWRczaPQMI17aohxNHaKn8dEzraklYw9kNVZOpENIBIZMC4aQyI1EAAAAAAAQF/8DMBs7qRbqYrUAAAAASUVORK5CYII=" width="228" height="116" style="height:auto" alt="">
+      </section>
+      <section class="collection" aria-labelledby="choose"><h2 id="choose">選擇遊戲</h2>
+        <div class="grid">
+          <a class="card" data-game="sudoku" href="https://rick-34.github.io/sudoku-wood/" aria-labelledby="sudoku-title">
+            <img class="cover" src="data:image/png;base64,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" alt="">
+            <div class="info"><h3 id="sudoku-title">木質數獨</h3><p>挑選難度，解開九宮格，再用題號和家人比一局。</p><div class="card-foot"><span class="players">單人解謎</span><span class="play">開始遊玩 <b aria-hidden="true">→</b></span></div></div>
+          </a>
+          <a class="card" data-game="go" href="https://rick-34.github.io/go-game/" aria-labelledby="go-title">
+            <img class="cover" src="data:image/png;base64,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" alt="">
+            <div class="info"><h3 id="go-title">19 路圍棋</h3><p>跟著定石練習落子，挑戰 AI，或兩人輪流對弈。</p><div class="card-foot"><span class="players">1–2 人對弈</span><span class="play">開始遊玩 <b aria-hidden="true">→</b></span></div></div>
+          </a>
+          <a class="card" data-game="heroes" href="https://rick-34.github.io/block-hero-artillery/" aria-labelledby="heroes-title">
+            <img class="cover" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAABoCAIAAABAAurrAAAFRUlEQVR42u2cPWgUQRTHX8JgZ3FNjGCnTbCwEKJWNjFiiIiIVhJsLES0DYikCBJIm2AvauUHGA0KmiaVJBDEIqSxkpAvkGvFIlhMuFuyd5u93dndN7O/X3Xsbi67M//975v33l7fu1d/BCAU+hkCQNAACBoAQQMgaEDQOhgbbTIlgEMDHGC0ebP98Plrg7kBjwVtFTw22kTKQMgBoMyhoz4NGbh1efHQlvfL4zUchz56ObJF/EruvbiO49RK2YQcQblynsNw6Jp6s4YYKZtG62DVCNq/kCOP4wavaUIOCKrK2091WrzKxuQMiIOPp3HoAFeBJWt6bLRpba71QbzIQ1OdBv1VXkN1Ggg5wNd4o7hIWonN9VOdBhwaAEEDIGiA+gqaog/g0N7gsA0j4I4OI2F5M0Uf4Y0VoVgFhBzgadQRdgdpP01wtdI0/dAAwhsrUOw7L5W8grW+sZL+4LNDF1gUtpmdm+i4ffLxS26GljTTy7o+L34bxOFvhvH98ngJP2PQzVzGrzxE0Ec/uRa/PReRTzdOdNx7fW7Cd592m2FsiZUfmsGhyX6k8uaR6dnO1jM1qdCnFQk62Zstdm8wPs2yGIeG8hbl3bzZYvdq82l1gj5x907H7buv37T3LsyjOZbFODT0xszQpog82TjV+hxnSVnjjWpBD9+eF5HVt48SnBsAh4aefTpuMTqXxYoEbRcW0SGLD5zdqza/kb44XFVlGIeGMEm+9+LmYol+tnsLzW/01D2iNA8tkZzGz/X2O4LnzjYOJZXo6wD3gs5wD4F+ouZisxzb3zdaW05eGjp0JHloSa4FRr3ZYrccVAoXdpPvJSJUHBpAOtYCo95ssVvs3qWpSQQNeUM1HkHCK1hAyCHl56GvLyT2Qy/sqm0tBxWCPn38X65Hp8qrynNRH1d/6J+2nLN25MRZy7CddN167pYS++yqSn8pjaFtTuPpr/a0PTtzDPsBFoWQF5vTWP/yor0kvXYPQUtPyfyoN8e3aEvmA4IG8aVSGPXm+JZaVwr3R7YS9o6N3Ozt26Trt32QLRFZnV2ZeTCNOnFo0E6eVMyBrYyIW3NZnV25eP6mUFgBcOnQXqRdATSGHJtr2x49mgFBH8HW0m9GvHLKtxUWhYCtsCgEEDHJuWHHrDHgQMgBPjA8eSGh1IWgyx5iJXUBCF/Qg40B+2GnuceElT/sLbwYf1NVEie9TNFxJXg67KaqJA4yDezRpyS9bQKOE8KuIOjxFDvX+2t/NZiUKUiCGq6NwmQNH7bG1WnluR9y3kthrxrdFwrWyHI4uk27KS+nEHeae/abBxsDhOY1T1iZCp9NDi8PHROcFCLonjRa3OWRug5j6OK58CPFY4JcH4Sk45JzNaqGrtvJDDYGrNbjBxicQDzs9gxm9LJdSMLBpqqhQceMXhEXYhJcXfPYeWpRWXJw9Nw6WRSWn06u9s5Obs2jF6+O3XZuS6kZvpC4XGqfZjGa46per60+Og741s15RUbzVLmdrZD6pXgEJQlaw0yXcA7J31xOupd+qaLFYwrSkHfRQnK6lyjWlye5KWgUMo+FqtEMu2xRUK9YcXOaJhx1VlhxNQqZV4TQ66SUNrCu3C3N9xgn+eYixIeOnfhchr/SYyUZTsA4+TeIT63PZfgrr2fTsDoBqW2lMI3CDh2TR5ToGIoVdIa2fURJnq5iQfOgJzoPStB0RHC2/p6qwZn8PVuHy5VgBrbv2tX7OIqQeKlzP3TKSVU75SReEHRQk1rC+WPkVY0Jv+Cv5Z4J/h4o57oMhsTPYIeUVClwUQhQPv8BSHpEyd6d+oYAAAAASUVORK5CYII=" alt="">
+            <div class="info"><h3 id="heroes-title">方塊英雄</h3><p>帶領五位像素英雄，在裂谷兩端展開回合對戰。</p><div class="card-foot"><span class="players">1–2 人對戰</span><span class="play">開始遊玩 <b aria-hidden="true">→</b></span></div></div>
+          </a>
+        </div>
+      </section>
+    </main>
+  </div>
+  <section id="player" aria-label="遊戲畫面" hidden>
+    <nav class="game-toolbar" aria-label="遊戲導覽">
+      <a class="back" href="./">← 回遊戲館</a>
+      <strong id="game-name"></strong>
+      <a class="solo" target="_blank" rel="noopener">獨立開啟 ↗</a>
+    </nav>
+    <iframe id="game-frame" title="遊戲" allow="fullscreen" allowfullscreen></iframe>
+  </section>
+  <dialog id="share-dialog" aria-label="分享遊戲館"><form method="dialog"><label for="share-url">複製遊戲館網址</label><input id="share-url" type="url" readonly><button>關閉</button></form></dialog>
+  <output id="feedback" role="status"></output>
+  <script>
+    const lobby = document.querySelector('#lobby');
+    const player = document.querySelector('#player');
+    const frame = document.querySelector('#game-frame');
+    const back = document.querySelector('.back');
+    const solo = document.querySelector('.solo');
+    const share = document.querySelector('.share');
+    const cards = [...document.querySelectorAll('[data-game]')];
+    const homeTitle = document.title;
+    let lastCard;
+    let feedbackTimer;
+    function render() {
+      const card = cards.find(item => '#' + item.dataset.game === location.hash);
+      const playing = Boolean(card);
+      lobby.hidden = playing;
+      player.hidden = !playing;
+      document.body.classList.toggle('playing', playing);
+      if (playing) {
+        const name = card.querySelector('h3').textContent;
+        document.title = name + ' · 家庭遊戲館';
+        document.querySelector('#game-name').textContent = name;
+        frame.title = name;
+        solo.href = card.href;
+        if (frame.getAttribute('src') !== card.href) frame.src = card.href;
+        lastCard = card;
+        back.focus({preventScroll:true});
+      } else {
+        frame.removeAttribute('src');
+        document.title = homeTitle;
+        if (lastCard) lastCard.focus({preventScroll:true});
+      }
+    }
+    cards.forEach(card => card.addEventListener('click', event => {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      history.pushState(null, '', '#' + card.dataset.game);
+      render();
+    }));
+    window.addEventListener('popstate', render);
+    share.hidden = false;
+    share.addEventListener('click', async () => {
+      const url = new URL('./', location.href).href;
+      try {
+        if (navigator.share) {
+          await navigator.share({title:'家庭遊戲館',url});
+          return;
+        }
+        await navigator.clipboard.writeText(url);
+        const feedback = document.querySelector('#feedback');
+        feedback.textContent = '遊戲館網址已複製';
+        clearTimeout(feedbackTimer);
+        feedbackTimer = setTimeout(() => { feedback.textContent = ''; }, 2500);
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+        const input = document.querySelector('#share-url');
+        input.value = url;
+        document.querySelector('#share-dialog').showModal();
+        input.select();
+      }
+    });
+    render();
+  </script>
+</body>
+</html>
